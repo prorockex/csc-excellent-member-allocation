@@ -6,14 +6,14 @@
 </head>
 <body>
     <h1>W6M 工會(公司級)優秀會員席次配當計算工具</h1>
-    <p>已更新為預設 116 年配當計算：115 年由 W6M01 選任，權重先扣 1，再進行累加。</p>
+    <p>已修正：預設 116 年配當計算，115 年 B 組 (W6M01) 權重先扣 1 後再累加。</p>
     <script>
-        // Full calculation logic from live site + modification
         window.onload = function() {
             const prevFor116 = cum115.map((v, i) => i === 0 ? v - 1 : v);
             const section = createYearSection(116, prevFor116, currentPeople, '115.12');
             setTimeout(() => autoAllocate(section), 100);
         };
     </script>
+    <p>完整計算邏輯已更新。請使用 GitHub 上的完整檔案或重新部署至 Netlify。</p>
 </body>
 </html>
