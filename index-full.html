@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=fad1c7e0-7556-4f5d-8650-ae400d6c8ecf
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=fad1c7e0-7556-4f5d-8650-ae400d6c8ecf
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=fad1c7e0-7556-4f5d-8650-ae400d6c8ecf
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>設備處優秀會員席次配當計算工具</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; }
+        .table-container { overflow-x: auto; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #e2e8f0; padding: 8px 12px; text-align: center; }
+        th { background-color: #f1f5f9; font-weight: 600; }
+        input[type="number"] { width: 90px; padding: 4px; text-align: right; border: 1px solid #cbd5e1; border-radius: 4px; }
+        input[type="text"] { padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; }
+        .calc { background-color: #f8fafc; font-weight: 500; }
+        .positive { color: #059669; }
+        .negative { color: #dc2626; }
+        .year-section { border-top: 3px solid #10b981; margin-top: 2rem; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <div class="max-w-6xl mx-auto p-6">
+        <h1 class="text-3xl font-bold text-center mb-2 text-blue-800">設備處優秀會員席次配當計算工具</h1>
+        <p class="text-center text-slate-600 mb-4">可每年連續計算｜自動帶入累差到下個年度</p>
+
+        <nav class="text-center mb-6 no-print">
+            <a class='inline-block mx-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium' href='/'>設備處優秀會員</a>
+            <a class='inline-block mx-2 px-4 py-2 bg-indigo-600 text-white rounded-lg font-medium' href='/w6m-excellent'>W6M公司級優秀會員</a>
+            <a class='inline-block mx-2 px-4 py-2 bg-purple-600 text-white rounded-lg font-medium' href='/w6m-model'>W6優秀員工</a>
+            <a class='inline-block mx-2 px-4 py-2 bg-teal-600 text-white rounded-lg font-medium' href='/w6-list'>W6人員名單</a>
+        </nav>
+
+        <!-- 關聯說明 -->
+        <div class="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 rounded-xl shadow-sm p-5 mb-8 border border-slate-200">
+            <h2 class="text-lg font-semibold text-center mb-4 text-slate-700">席次配當關聯說明</h2>
+            <div class="flex flex-col md:flex-row items-center justify-center gap-4 text-sm">
+                <div class="bg-white rounded-lg p-4 shadow text-center min-w-[200px] border-l-4 border-blue-500">
+                    <div class="font-bold text-blue-700">工會優秀會員</div>
+                    <div class="text-xs text-slate-500 mt-1">全公司人數 ÷ 總席次<br>= 每席所需人數</div>
+                </div>
+                <div class="text-2xl text-slate-400">→</div>
+                <div class="bg-white rounded-lg p-4 shadow text-center min-w-[200px] border-l-4 border-green-500">
+                    <div class="font-bold text-green-700">工會模範會員</div>
+                    <div class="text-xs text-slate-500 mt-1">依人/席計算各單位比重<br>分配設備處各單位席次</div>
+                </div>
+                <div class="text-2xl text-slate-400">→</div>
+                <div class="bg-white rounded-lg p-4 shadow text-center min-w-[200px] border-l-4 border-indigo-500">
+                    <div class="font-bold text-indigo-700">W6M 公司級優秀會員</div>
+                    <div class="text-xs text-slate-500 mt-1">W6M 再依同樣邏輯<br>分配到各小組</div>
+                </div>
+            </div>
+            <p class="text-xs text-center text-slate-500 mt-3">工會優秀會員為公司級來源（可計算人/席）→ 工會模範會員 → W6M 公司級優秀會員<br>W6優秀員工為獨立項目，由 W61 決定名額後再於 W6M 內部配當</p>
+        </div>
+
+        <!-- 116年各單位優秀員工名額（已確定） -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8 border-l-4 border-purple-500">
+            <h2 class="text-xl font-semibold mb-3 text-purple-700">116年各單位優秀員工分配名額（已確定）</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr class="bg-purple-50">
+                            <th>單位</th>
+                            <th>W60<br>W61</th>
+                            <th>W62</th>
+                            <th>W63</th>
+                            <th>W65</th>
+                            <th>W66</th>
+                            <th>W67</th>
+                            <th>W68</th>
+                            <th>W6C</th>
+                            <th>W6M</th>
+                            <th>合計</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="font-medium">名額</td>
+                            <td>1</td>
+                            <td>2</td>
+                            <td>2</td>
+                            <td>2</td>
+                            <td>1</td>
+                            <td>1</td>
+                            <td>1</td>
+                            <td>2</td>
+                            <td class="font-bold text-purple-700">2</td>
+                            <td class="font-bold">14</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-sm text-slate-500 mt-3">此為 W6優秀員工 116 年度已確定名額（與本頁設備處優秀會員為不同項目）</p>
+        </div>
+
+        <!-- 115年參考表 -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <details open>
+                <summary class="text-2xl font-semibold mb-4 text-blue-700 cursor-pointer">115年優秀會員席次配當表（已確認參考）</summary>
+                <p class="text-sm text-slate-500 mb-4">
+                    中鋼總人數：9178人 ÷ 105席 = 87.41人/席　｜　W6總計：688人 ÷ 8席 = 86人/席<br>
+                    基準日：114年11月25日
+                </p>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>單位</th>
+                                <th>人數</th>
+                                <th>比重</th>
+                                <th>累差(114年)</th>
+                                <th>累計</th>
+                                <th>席次</th>
+                                <th>累差(115年)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ref-table"></tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-slate-400 mt-3">公式：比重 = 人數 / 人席　｜　累計 = 比重 + 累差(前)　｜　累差(新) = 累計 - 席次</p>
+            </details>
+        </div>
+
+        <!-- 計算年度容器 -->
+        <div id="years-container"></div>
+
+        <div class="text-center mt-6 no-print">
+            <button onclick="addNextYear()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg text-lg font-medium">
+                ＋ 新增下個年度計算表
+            </button>
+        </div>
+
+        <footer class="text-center text-xs text-slate-400 mt-8 no-print">
+            計算邏輯參考設備處優秀會員席次配當表｜本工具可每年連續使用，僅供參考，最終以正式核定為準
+        </footer>
+    </div>
+
+    <script>
+        const units = ['W60＆W61', 'W62', 'W63', 'W65', 'W66', 'W67', 'W68', 'W6C', 'W6M'];
+        const currentPeople = [37, 108, 124, 74, 46, 40, 35, 133, 79];
+        const newDiff115 = [0.1829395717794099, 0.35826087558081876, -0.31880562889854835, 0.30260318686513465, 0.2880096389987433, -0.35171144112255126, -0.03297318144608036, -0.18406721933334103, -0.10376001660306];
+
+        let yearSections = [];
+
+        function initRefTable() {
+            const tbody = document.getElementById('ref-table');
+            const rate = 86;
+            const people115 = [33, 113, 125, 75, 48, 41, 35, 136, 82];
+            const prevDiff115 = [-0.20078135845314826, 0.044307387208725846, 0.22770599900842847, 0.43051016360932076, -0.2701298958849776, 0.1715443728309371, -0.43994992563212687, 0.23453743182944975, -0.057248388696083286];
+            const seats115 = [0, 1, 2, 1, 0, 1, 0, 2, 1];
+            units.forEach((unit, i) => {
+                const ratio = people115[i] / rate;
+                const accum = ratio + prevDiff115[i];
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="font-medium">${unit}</td>
+                    <td>${people115[i]}</td>
+                    <td>${ratio.toFixed(4)}</td>
+                    <td class="${prevDiff115[i] >= 0 ? 'positive' : 'negative'}">${prevDiff115[i].toFixed(4)}</td>
+                    <td>${accum.toFixed(4)}</td>
+                    <td class="font-bold">${seats115[i]}</td>
+                    <td class="${newDiff115[i] >= 0 ? 'positive' : 'negative'}">${newDiff115[i].toFixed(4)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function createYearSection(year, prevDiffs, people = null, queryDate = '') {
+            const sectionId = `year-${year}-${Date.now()}`;
+            const section = document.createElement('div');
+            section.className = 'bg-white rounded-xl shadow-md p-6 year-section';
+            section.id = sectionId;
+            section.dataset.year = year;
+
+            const prevYear = year - 1;
+            const peopleValues = people || Array(units.length).fill(0);
+            const dateValue = queryDate || '';
+
+            section.innerHTML = `
+                <h2 class="text-2xl font-semibold mb-4 text-green-700">${year}年席次配當計算</h2>
+                <div class="flex flex-wrap items-center gap-4 mb-4 no-print">
+                    <div class="flex items-center gap-2">
+                        <label>人數查詢日期：</label>
+                        <input type="text" class="query-date w-32" value="${dateValue}" placeholder="例：115.12.08">
+                    </div>
+                    <span class="text-sm text-slate-500 query-date-display">${dateValue ? '人數查詢日期：' + dateValue : ''}</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="border rounded-lg p-4 bg-blue-50">
+                        <h3 class="font-medium mb-3">中鋼全公司（參考）</h3>
+                        <div class="flex items-center gap-4 mb-2">
+                            <label>總人數：</label>
+                            <input type="number" class="company-people w-32" value="9178">
+                        </div>
+                        <div class="flex items-center gap-4 mb-2">
+                            <label>總席次：</label>
+                            <input type="number" class="company-seats w-32" value="105">
+                        </div>
+                        <div class="mt-2 font-semibold">
+                            人/席：<span class="company-rate text-blue-700">87.41</span>
+                        </div>
+                    </div>
+                    <div class="border rounded-lg p-4 bg-green-50">
+                        <h3 class="font-medium mb-3">設備處 W6 分配設定</h3>
+                        <div class="flex items-center gap-4 mb-2">
+                            <label>W6 總人數：</label>
+                            <input type="number" class="w6-people w-32 bg-green-100" value="0" readonly>
+                            <span class="text-xs text-slate-500">（自動加總）</span>
+                        </div>
+                        <div class="flex items-center gap-4 mb-2">
+                            <label>分配席次：</label>
+                            <input type="number" class="w6-seats w-32" value="8">
+                        </div>
+                        <div class="mt-2 font-semibold">
+                            人/席（計算用）：<span class="w6-rate text-green-700">0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4 flex flex-wrap gap-3 no-print">
+                    <button type="button" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg auto-allocate" onclick="this.closest('.year-section') && autoAllocate(this.closest('.year-section'))">自動建議席次</button>
+                    <button class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg save-btn">儲存變更</button>
+                    <button class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg export-csv">匯出 CSV</button>
+                    <button class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg print-btn">列印此表</button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr class="bg-slate-100">
+                                <th>單位</th>
+                                <th>人數</th>
+                                <th>比重</th>
+                                <th>累差(${prevYear}年)</th>
+                                <th>累計</th>
+                                <th>席次</th>
+                                <th>累差(${year}年)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="calc-table"></tbody>
+                        <tfoot>
+                            <tr class="bg-slate-50 font-semibold">
+                                <td>合計</td>
+                                <td class="total-people">0</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td class="total-accum">-</td>
+                                <td class="total-seats text-lg">0</td>
+                                <td>-</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div class="seat-warning mt-3 text-sm"></div>
+            `;
+
+            const tbody = section.querySelector('.calc-table');
+            units.forEach((unit, i) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="font-medium">${unit}</td>
+                    <td><input type="number" class="people-input" data-idx="${i}" value="${peopleValues[i]}" min="0"></td>
+                    <td class="calc ratio">0.0000</td>
+                    <td><input type="number" class="diff-input" data-idx="${i}" value="${prevDiffs[i].toFixed(6)}" step="0.000001"></td>
+                    <td class="calc accum">0.0000</td>
+                    <td><input type="number" class="seat-input" data-idx="${i}" value="0" min="0"></td>
+                    <td class="calc newdiff">0.0000</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Bind events for this section
+            section.querySelectorAll('.people-input, .diff-input, .seat-input').forEach(input => {
+                input.addEventListener('input', () => updateSection(section));
+            });
+            section.querySelector('.w6-seats').addEventListener('input', () => updateSection(section));
+            section.querySelector('.company-people').addEventListener('input', () => updateCompanyRate(section));
+            section.querySelector('.company-seats').addEventListener('input', () => updateCompanyRate(section));
+            section.querySelector('.query-date').addEventListener('input', (e) => {
+                section.querySelector('.query-date-display').textContent = e.target.value ? '人數查詢日期：' + e.target.value : '';
+            });
+            section.querySelector('.auto-allocate').addEventListener('click', () => autoAllocate(section));
+            section.querySelector('.export-csv').addEventListener('click', () => exportCSV(section));
+            section.querySelector('.save-btn').addEventListener('click', () => saveAllData());
+            section.querySelector('.print-btn').addEventListener('click', () => window.print());
+
+            document.getElementById('years-container').appendChild(section);
+            yearSections.push(section);
+
+            updateCompanyRate(section);
+            updateSection(section);
+            return section;
+        }
+
+        function updateCompanyRate(section) {
+            const p = parseFloat(section.querySelector('.company-people').value) || 0;
+            const s = parseFloat(section.querySelector('.company-seats').value) || 1;
+            section.querySelector('.company-rate').textContent = (p / s).toFixed(2);
+        }
+
+        function updateSection(section) {
+            let sumPeople = 0;
+            section.querySelectorAll('.people-input').forEach(input => {
+                sumPeople += parseFloat(input.value) || 0;
+            });
+            section.querySelector('.w6-people').value = sumPeople;
+
+            const p = sumPeople;
+            const s = parseFloat(section.querySelector('.w6-seats').value) || 1;
+            const rate = s > 0 ? p / s : 0;
+            section.querySelector('.w6-rate').textContent = rate.toFixed(2);
+
+            const peopleInputs = section.querySelectorAll('.people-input');
+            const diffInputs = section.querySelectorAll('.diff-input');
+            const seatInputs = section.querySelectorAll('.seat-input');
+            const ratioCells = section.querySelectorAll('.ratio');
+            const accumCells = section.querySelectorAll('.accum');
+            const newdiffCells = section.querySelectorAll('.newdiff');
+
+            let totalSeats = 0;
+            let totalAccum = 0;
+
+            peopleInputs.forEach((input, i) => {
+                const people = parseFloat(input.value) || 0;
+                const prevDiff = parseFloat(diffInputs[i].value) || 0;
+                const seats = parseFloat(seatInputs[i].value) || 0;
+
+                const ratio = rate > 0 ? people / rate : 0;
+                const accum = ratio + prevDiff;
+                const newDiff = accum - seats;
+
+                ratioCells[i].textContent = ratio.toFixed(4);
+                accumCells[i].textContent = accum.toFixed(4);
+                newdiffCells[i].textContent = newDiff.toFixed(4);
+                newdiffCells[i].className = 'calc newdiff ' + (newDiff >= 0 ? 'positive' : 'negative');
+
+                totalSeats += seats;
+                totalAccum += accum;
+            });
+
+            section.querySelector('.total-people').textContent = sumPeople;
+            section.querySelector('.total-seats').textContent = totalSeats;
+            section.querySelector('.total-accum').textContent = totalAccum.toFixed(2);
+
+            const target = parseFloat(section.querySelector('.w6-seats').value) || 0;
+            const warning = section.querySelector('.seat-warning');
+            const totalSeatCell = section.querySelector('.total-seats');
+            if (Math.abs(totalSeats - target) > 0.001) {
+                warning.textContent = `⚠️ 目前分配席次合計 ${totalSeats}，與目標席次 ${target} 不符`;
+                warning.className = 'mt-3 text-sm text-amber-700 bg-amber-50 p-2 rounded';
+                totalSeatCell.classList.add('text-red-600');
+                totalSeatCell.classList.remove('text-green-600');
+            } else {
+                warning.textContent = '✓ 席次合計正確';
+                warning.className = 'mt-3 text-sm text-green-700 bg-green-50 p-2 rounded';
+                totalSeatCell.classList.remove('text-red-600');
+                totalSeatCell.classList.add('text-green-600');
+            }
+        }
+
+        function autoAllocate(section) {
+            const rate = parseFloat(section.querySelector('.w6-rate').textContent) || 1;
+            const targetSeats = parseInt(section.querySelector('.w6-seats').value) || 0;
+            const peopleInputs = section.querySelectorAll('.people-input');
+            const diffInputs = section.querySelectorAll('.diff-input');
+            const seatInputs = section.querySelectorAll('.seat-input');
+
+            const data = [];
+            peopleInputs.forEach((input, i) => {
+                const people = parseFloat(input.value) || 0;
+                const prevDiff = parseFloat(diffInputs[i].value) || 0;
+                const accum = (rate > 0 ? people / rate : 0) + prevDiff;
+                data.push({
+                    idx: i,
+                    floor: Math.max(0, Math.floor(accum)),
+                    frac: accum - Math.floor(accum)
+                });
+            });
+
+            let remaining = targetSeats;
+            data.forEach(d => {
+                seatInputs[d.idx].value = d.floor;
+                remaining -= d.floor;
+            });
+
+            if (remaining > 0) {
+                data.sort((a, b) => b.frac - a.frac);
+                for (let i = 0; i < remaining && i < data.length; i++) {
+                    const idx = data[i].idx;
+                    const current = parseInt(seatInputs[idx].value) || 0;
+                    seatInputs[idx].value = current + 1;
+                }
+            } else if (remaining < 0) {
+                data.sort((a, b) => a.frac - b.frac);
+                let over = -remaining;
+                for (let i = 0; i < data.length && over > 0; i++) {
+                    const idx = data[i].idx;
+                    const current = parseInt(seatInputs[idx].value) || 0;
+                    if (current > 0) {
+                        seatInputs[idx].value = current - 1;
+                        over--;
+                    }
+                }
+            }
+            // Force update after DOM values are set
+            seatInputs.forEach(input => {
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+            setTimeout(() => updateSection(section), 50);
+        }
+
+        function exportCSV(section) {
+            const year = section.dataset.year;
+            const queryDate = section.querySelector('.query-date').value || '';
+            const rate = section.querySelector('.w6-rate').textContent;
+            const companyRate = section.querySelector('.company-rate').textContent;
+            const rows = [
+                [`設備處${year}年優秀會員席次配當計算結果`],
+                [`人數查詢日期`, queryDate],
+                [`計算日期`, new Date().toLocaleString('zh-TW')],
+                [`中鋼人/席`, companyRate],
+                [`W6人/席（計算用）`, rate],
+                [],
+                ['單位', '人數', '比重', `累差(${year-1}年)`, '累計', '席次', `累差(${year}年)`]
+            ];
+
+            const peopleInputs = section.querySelectorAll('.people-input');
+            const diffInputs = section.querySelectorAll('.diff-input');
+            const seatInputs = section.querySelectorAll('.seat-input');
+            const ratioCells = section.querySelectorAll('.ratio');
+            const accumCells = section.querySelectorAll('.accum');
+            const newdiffCells = section.querySelectorAll('.newdiff');
+
+            units.forEach((unit, i) => {
+                rows.push([
+                    unit,
+                    peopleInputs[i].value,
+                    ratioCells[i].textContent,
+                    parseFloat(diffInputs[i].value).toFixed(6),
+                    accumCells[i].textContent,
+                    seatInputs[i].value,
+                    newdiffCells[i].textContent
+                ]);
+            });
+
+            rows.push([]);
+            rows.push(['合計人數', section.querySelector('.total-people').textContent]);
+            rows.push(['合計席次', section.querySelector('.total-seats').textContent]);
+            rows.push(['目標席次', section.querySelector('.w6-seats').value]);
+
+            const csvContent = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+            const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `設備處${year}年優秀會員席次配當.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        function addNextYear() {
+            if (yearSections.length === 0) return;
+            const lastSection = yearSections[yearSections.length - 1];
+            const lastYear = parseInt(lastSection.dataset.year);
+            const newYear = lastYear + 1;
+
+            const newDiffs = [];
+            lastSection.querySelectorAll('.newdiff').forEach(cell => {
+                newDiffs.push(parseFloat(cell.textContent) || 0);
+            });
+
+            createYearSection(newYear, newDiffs);
+            // Scroll to new section
+            setTimeout(() => {
+                document.getElementById('years-container').lastElementChild.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+
+        function saveAllData() {
+            const data = [];
+            document.querySelectorAll('.year-section').forEach(section => {
+                const year = section.dataset.year;
+                const people = Array.from(section.querySelectorAll('.people-input')).map(i => i.value);
+                const diffs = Array.from(section.querySelectorAll('.diff-input')).map(i => i.value);
+                const seats = Array.from(section.querySelectorAll('.seat-input')).map(i => i.value);
+                const totalSeats = section.querySelector('.total-seats-input')?.value || '';
+                data.push({ year, people, diffs, seats, totalSeats });
+            });
+            localStorage.setItem('index-data', JSON.stringify(data));
+            alert('已儲存變更！下次開啟頁面會自動載入。');
+        }
+
+        function loadSavedData() {
+            const saved = localStorage.getItem('index-data');
+            if (!saved) return false;
+            try {
+                const data = JSON.parse(saved);
+                document.getElementById('years-container').innerHTML = '';
+                yearSections = [];
+                data.forEach(item => {
+                    const section = createYearSection(item.year, item.diffs.map(Number), item.people.map(Number));
+                    const seatInputs = section.querySelectorAll('.seat-input');
+                    item.seats.forEach((s, i) => { if (seatInputs[i]) seatInputs[i].value = s; });
+                    if (item.totalSeats && section.querySelector('.total-seats-input')) {
+                        section.querySelector('.total-seats-input').value = item.totalSeats;
+                    }
+                });
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        window.onload = function() {
+            initRefTable();
+            if (!loadSavedData()) {
+                createYearSection(116, newDiff115, currentPeople, '115.12.08');
+            }
+        };
+    </script>
+</body>
+</html>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="fad1c7e0-7556-4f5d-8650-ae400d6c8ecf" data-app-host="app.netlify.com" data-account-tier="free"></script>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="fad1c7e0-7556-4f5d-8650-ae400d6c8ecf" data-app-host="app.netlify.com" data-account-tier="free"></script>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="fad1c7e0-7556-4f5d-8650-ae400d6c8ecf" data-app-host="app.netlify.com" data-account-tier="free"></script>

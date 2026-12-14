@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=fad1c7e0-7556-4f5d-8650-ae400d6c8ecf
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=fad1c7e0-7556-4f5d-8650-ae400d6c8ecf
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W6M 工會(公司級)優秀會員席次配當計算工具</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; }
+        .table-container { overflow-x: auto; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #e2e8f0; padding: 8px 12px; text-align: center; }
+        th { background-color: #f1f5f9; font-weight: 600; }
+        input[type="number"] { width: 90px; padding: 4px; text-align: right; border: 1px solid #cbd5e1; border-radius: 4px; }
+        input[type="text"] { padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; }
+        .calc { background-color: #f8fafc; font-weight: 500; }
+        .positive { color: #059669; }
+        .negative { color: #dc2626; }
+        .year-section { border-top: 3px solid #4f46e5; margin-top: 2rem; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <div class="max-w-6xl mx-auto p-6">
+        <h1 class="text-3xl font-bold text-center mb-2 text-indigo-800">W6M 工會(公司級)優秀會員席次配當計算工具</h1>
+        <p class="text-center text-slate-600 mb-4">各小組輪流取得公司級優秀會員席次｜權重依人數比例累計</p>
+
+        <nav class="text-center mb-6 no-print">
+            <a class='inline-block mx-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium' href='/'>設備處優秀會員</a>
+            <a class='inline-block mx-2 px-4 py-2 bg-indigo-600 text-white rounded-lg font-medium' href='/w6m-excellent'>W6M公司級優秀會員</a>
+            <a class='inline-block mx-2 px-4 py-2 bg-purple-600 text-white rounded-lg font-medium' href='/w6m-model'>W6優秀員工</a>
+            <a class='inline-block mx-2 px-4 py-2 bg-teal-600 text-white rounded-lg font-medium' href='/w6-list'>W6人員名單</a>
+        </nav>
+
+        <!-- 關聯說明 -->
+        <div class="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 rounded-xl shadow-sm p-5 mb-8 border border-slate-200">
+            <h2 class="text-lg font-semibold text-center mb-4 text-slate-700">席次配當關聯說明</h2>
+            <div class="flex flex-col md:flex-row items-center justify-center gap-4 text-sm">
+                <div class="bg-white rounded-lg p-4 shadow text-center min-w-[200px] border-l-4 border-blue-500">
+                    <div class="font-bold text-blue-700">工會優秀會員</div>
+                    <div class="text-xs text-slate-500 mt-1">全公司人數 ÷ 總席次<br>= 每席所需人數</div>
+                </div>
+                <div class="text-2xl text-slate-400">→</div>
+                <div class="bg-white rounded-lg p-4 shadow text-center min-w-[200px] border-l-4 border-green-500">
+                    <div class="font-bold text-green-700">工會模範會員</div>
+                    <div class="text-xs text-slate-500 mt-1">依人/席計算各單位比重<br>分配設備處各單位席次</div>
+                </div>
+                <div class="text-2xl text-slate-400">→</div>
+                <div class="bg-white rounded-lg p-4 shadow text-center min-w-[200px] border-l-4 border-indigo-500">
+                    <div class="font-bold text-indigo-700">W6M 公司級優秀會員</div>
+                    <div class="text-xs text-slate-500 mt-1">W6M 再依同樣邏輯<br>分配到各小組</div>
+                </div>
+            </div>
+            <p class="text-xs text-center text-slate-500 mt-3">本頁為最右側「W6M 公司級優秀會員」的小組配當計算<br>工會優秀會員為公司級來源，可計算人/席</p>
+        </div>
+
+        <!-- 115年參考表 -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <details open>
+                <summary class="text-2xl font-semibold mb-4 text-indigo-700 cursor-pointer">115年公司級優秀會員配當表（參考）</summary>
+                <p class="text-sm text-slate-500 mb-4">
+                    更新日：2025/12/10　｜　115本年由 B組 (W6M01) 選任
+                </p>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>小組</th>
+                                <th>小組長</th>
+                                <th>組碼</th>
+                                <th>114年底人數</th>
+                                <th>115累計權重</th>
+                                <th>115優秀勞工</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ref-table"></tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-slate-400 mt-3">權重計算：新增權重 = 人數 / 總人數（每年1席）　｜　累計權重 = 前累計 + 新增　｜　選任後該組累計減1</p>
+            </details>
+        </div>
+
+        <!-- 計算年度容器 -->
+        <div id="years-container"></div>
+
+        <div class="text-center mt-6 no-print">
+            <button onclick="addNextYear()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg text-lg font-medium">
+                ＋ 新增下個年度計算表
+            </button>
+        </div>
+
+        <footer class="text-center text-xs text-slate-400 mt-8 no-print">
+            計算邏輯參考工會(公司級)優秀會員配當表｜本工具可每年連續使用，僅供參考，最終以正式核定為準
+        </footer>
+    </div>
+
+    <script>
+        const groups = [
+            { id: 'W6M01', leader: '蘇子銘', code: 'B (煉鋼)' },
+            { id: 'W6M02', leader: '施佳汶', code: 'U (公用設施)' },
+            { id: 'W6M03', leader: '蔡政諭', code: 'R (軋延)' },
+            { id: 'W6M04', leader: '陳文昌', code: 'D (管理)' },
+            { id: 'W6M05', leader: '李孟修', code: 'T (輸送)' },
+            { id: 'W6M06', leader: '郭惠雄', code: 'E (環工)' },
+            { id: 'W6M07', leader: '蔡東武', code: 'S (冷軋車輛)' },
+            { id: 'W6M08', leader: '吳兆棋', code: 'P (煉鐵製程)' }
+        ];
+
+        // 歷史參考用 (114年底)
+        const people114 = [10, 9, 11, 7, 11, 10, 10, 12];
+        // 115年12月最新人數
+        const currentPeople = [9, 9, 11, 9, 11, 10, 9, 10];
+        const cum114 = [1.36764284, 1.37927074, 0.46281941, 1.23686477, 1.34366925, 1.36692506, 1.39161642, 0.451191502];
+        // 115累計 (計算後)
+        const cum115 = [1.49264284, 1.49177074, 0.60031941, 1.32436477, 1.48116925, 1.49192506, 0.516616423, 0.601191502];
+
+        let yearSections = [];
+
+        function initRefTable() {
+            const tbody = document.getElementById('ref-table');
+            groups.forEach((g, i) => {
+                const tr = document.createElement('tr');
+                const selected = i === 0 ? 'V (B組選任)' : '';
+                tr.innerHTML = `
+                    <td class="font-medium">${g.id}</td>
+                    <td>${g.leader}</td>
+                    <td>${g.code}</td>
+                    <td>${people114[i]}</td>
+                    <td>${cum115[i].toFixed(6)}</td>
+                    <td class="font-bold text-indigo-700">${selected}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function createYearSection(year, prevCums, people = null, queryDate = '') {
+            const section = document.createElement('div');
+            section.className = 'bg-white rounded-xl shadow-md p-6 year-section';
+            section.dataset.year = year;
+
+            const prevYear = year - 1;
+            const peopleValues = people || currentPeople.slice();
+            const dateValue = queryDate || '';
+
+            section.innerHTML = `
+                <h2 class="text-2xl font-semibold mb-4 text-indigo-700">${year}年公司級優秀會員配當計算</h2>
+                <div class="flex flex-wrap items-center gap-4 mb-4 no-print">
+                    <div class="flex items-center gap-2">
+                        <label>人數查詢日期：</label>
+                        <input type="text" class="query-date w-32" value="${dateValue}" placeholder="例：115.12.10">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="border rounded-lg p-4 bg-indigo-50">
+                        <h3 class="font-medium mb-3">W6M 設定</h3>
+                        <div class="flex items-center gap-4 mb-2">
+                            <label>總人數：</label>
+                            <input type="number" class="total-people-display w-32 bg-indigo-100" value="0" readonly>
+                            <span class="text-xs text-slate-500">（自動加總）</span>
+                        </div>
+                        <div class="flex items-center gap-4 mb-2">
+                            <label>分配席次：</label>
+                            <input type="number" class="total-seats-input w-32" value="1" min="0">
+                        </div>
+                        <div class="mt-2 font-semibold">
+                            人/席：<span class="rate text-indigo-700">0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4 flex flex-wrap gap-3 no-print">
+                    <button type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg auto-allocate">自動建議席次</button>
+                    <button class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg save-btn">儲存變更</button>
+                    <button class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg export-csv">匯出 CSV</button>
+                    <button class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg print-btn">列印此表</button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr class="bg-slate-100">
+                                <th>小組</th>
+                                <th>小組長</th>
+                                <th>人數</th>
+                                <th>比重</th>
+                                <th>累計權重(${prevYear}年)</th>
+                                <th>累計</th>
+                                <th>席次</th>
+                                <th>累計權重(${year}年)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="calc-table"></tbody>
+                        <tfoot>
+                            <tr class="bg-slate-50 font-semibold">
+                                <td colspan="2">合計</td>
+                                <td class="total-people">0</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td class="total-accum">-</td>
+                                <td class="total-seats text-lg">0</td>
+                                <td>-</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div class="seat-warning mt-3 text-sm"></div>
+            `;
+
+            const tbody = section.querySelector('.calc-table');
+            groups.forEach((g, i) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="font-medium">${g.id}<br><span class="text-xs text-slate-500">${g.code}</span></td>
+                    <td><input type="text" class="leader-input w-24" value="${g.leader}"></td>
+                    <td><input type="number" class="people-input" data-idx="${i}" value="${peopleValues[i]}" min="0"></td>
+                    <td class="calc ratio">0.0000</td>
+                    <td><input type="number" class="diff-input" data-idx="${i}" value="${prevCums[i].toFixed(6)}" step="0.000001"></td>
+                    <td class="calc accum">0.0000</td>
+                    <td><input type="number" class="seat-input" data-idx="${i}" value="0" min="0"></td>
+                    <td class="calc newdiff">0.0000</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            section.querySelectorAll('.people-input, .diff-input, .seat-input').forEach(input => {
+                input.addEventListener('input', () => updateSection(section));
+            });
+            section.querySelector('.total-seats-input').addEventListener('input', () => updateSection(section));
+            section.querySelector('.auto-allocate').addEventListener('click', () => autoAllocate(section));
+            section.querySelector('.export-csv').addEventListener('click', () => exportCSV(section));
+            section.querySelector('.save-btn').addEventListener('click', () => saveAllData());
+            section.querySelector('.print-btn').addEventListener('click', () => window.print());
+
+            document.getElementById('years-container').appendChild(section);
+            yearSections.push(section);
+
+            updateSection(section);
+            return section;
+        }
+
+        function updateSection(section) {
+            let sumPeople = 0;
+            section.querySelectorAll('.people-input').forEach(input => {
+                sumPeople += parseFloat(input.value) || 0;
+            });
+            section.querySelector('.total-people-display').value = sumPeople;
+            section.querySelector('.total-people').textContent = sumPeople;
+
+            const seats = parseFloat(section.querySelector('.total-seats-input').value) || 1;
+            const rate = seats > 0 ? sumPeople / seats : 0;
+            section.querySelector('.rate').textContent = rate.toFixed(2);
+
+            const peopleInputs = section.querySelectorAll('.people-input');
+            const diffInputs = section.querySelectorAll('.diff-input');
+            const seatInputs = section.querySelectorAll('.seat-input');
+            const ratioCells = section.querySelectorAll('.ratio');
+            const accumCells = section.querySelectorAll('.accum');
+            const newdiffCells = section.querySelectorAll('.newdiff');
+
+            let totalSeats = 0;
+            let totalAccum = 0;
+
+            peopleInputs.forEach((input, i) => {
+                const people = parseFloat(input.value) || 0;
+                const prevDiff = parseFloat(diffInputs[i].value) || 0;
+                const s = parseFloat(seatInputs[i].value) || 0;
+
+                const ratio = rate > 0 ? people / rate : 0;
+                const accum = ratio + prevDiff;
+                const newDiff = accum - s;
+
+                ratioCells[i].textContent = ratio.toFixed(4);
+                accumCells[i].textContent = accum.toFixed(4);
+                newdiffCells[i].textContent = newDiff.toFixed(4);
+                newdiffCells[i].className = 'calc newdiff ' + (newDiff >= 0 ? 'positive' : 'negative');
+
+                totalSeats += s;
+                totalAccum += accum;
+            });
+
+            section.querySelector('.total-seats').textContent = totalSeats;
+            section.querySelector('.total-accum').textContent = totalAccum.toFixed(2);
+
+            const target = seats;
+            const warning = section.querySelector('.seat-warning');
+            const totalSeatCell = section.querySelector('.total-seats');
+            if (Math.abs(totalSeats - target) > 0.001) {
+                warning.textContent = `⚠️ 目前分配席次合計 ${totalSeats}，與目標席次 ${target} 不符`;
+                warning.className = 'mt-3 text-sm text-amber-700 bg-amber-50 p-2 rounded';
+                totalSeatCell.classList.add('text-red-600');
+                totalSeatCell.classList.remove('text-green-600');
+            } else {
+                warning.textContent = '✓ 席次合計正確';
+                warning.className = 'mt-3 text-sm text-green-700 bg-green-50 p-2 rounded';
+                totalSeatCell.classList.remove('text-red-600');
+                totalSeatCell.classList.add('text-green-600');
+            }
+        }
+
+        function autoAllocate(section) {
+            const rate = parseFloat(section.querySelector('.rate').textContent) || 1;
+            const targetSeats = parseInt(section.querySelector('.total-seats-input').value) || 0;
+            const peopleInputs = section.querySelectorAll('.people-input');
+            const diffInputs = section.querySelectorAll('.diff-input');
+            const seatInputs = section.querySelectorAll('.seat-input');
+
+            const data = [];
+            peopleInputs.forEach((input, i) => {
+                const people = parseFloat(input.value) || 0;
+                const prevDiff = parseFloat(diffInputs[i].value) || 0;
+                const accum = (rate > 0 ? people / rate : 0) + prevDiff;
+                data.push({
+                    idx: i,
+                    floor: Math.max(0, Math.floor(accum)),
+                    frac: accum - Math.floor(accum)
+                });
+            });
+
+            let remaining = targetSeats;
+            data.forEach(d => {
+                seatInputs[d.idx].value = d.floor;
+                remaining -= d.floor;
+            });
+
+            if (remaining > 0) {
+                data.sort((a, b) => b.frac - a.frac);
+                for (let i = 0; i < remaining && i < data.length; i++) {
+                    const idx = data[i].idx;
+                    const current = parseInt(seatInputs[idx].value) || 0;
+                    seatInputs[idx].value = current + 1;
+                }
+            } else if (remaining < 0) {
+                data.sort((a, b) => a.frac - b.frac);
+                let over = -remaining;
+                for (let i = 0; i < data.length && over > 0; i++) {
+                    const idx = data[i].idx;
+                    const current = parseInt(seatInputs[idx].value) || 0;
+                    if (current > 0) {
+                        seatInputs[idx].value = current - 1;
+                        over--;
+                    }
+                }
+            }
+            setTimeout(() => updateSection(section), 50);
+        }
+
+        function exportCSV(section) {
+            const year = section.dataset.year;
+            const prevYear = year - 1;
+            const peopleInputs = section.querySelectorAll('.people-input');
+            const leaderInputs = section.querySelectorAll('.leader-input');
+            const diffInputs = section.querySelectorAll('.diff-input');
+            const seatInputs = section.querySelectorAll('.seat-input');
+            const ratioCells = section.querySelectorAll('.ratio');
+            const accumCells = section.querySelectorAll('.accum');
+            const newdiffCells = section.querySelectorAll('.newdiff');
+
+            const header = ['項目', ...groups.map(g => g.id)];
+            const rows = [
+                [`${year}年度 工會(公司級)優秀會員 W6M累計權重配當表`],
+                [`更新日期`, new Date().toLocaleString('zh-TW')],
+                [],
+                header,
+                ['現任小組長', ...Array.from(leaderInputs).map(i => i.value)],
+                ['組碼', ...groups.map(g => g.code)],
+                [],
+                [`${prevYear}年底人數`, ...Array.from(peopleInputs).map(i => i.value)],
+                [`${year}新增權重`, ...Array.from(ratioCells).map(c => c.textContent)],
+                [`${year}累計權重`, ...Array.from(accumCells).map(c => c.textContent)],
+                [`${year}優秀勞工`, ...Array.from(seatInputs).map(i => parseInt(i.value) > 0 ? 'V' : '')],
+                [`${year}選任後權重`, ...Array.from(newdiffCells).map(c => c.textContent)]
+            ];
+
+            const csvContent = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+            const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${year}年工會優秀會員W6M累計權重表.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        function addNextYear() {
+            if (yearSections.length === 0) return;
+            const lastSection = yearSections[yearSections.length - 1];
+            const lastYear = parseInt(lastSection.dataset.year);
+            const newYear = lastYear + 1;
+
+            const newDiffs = [];
+            lastSection.querySelectorAll('.newdiff').forEach(cell => {
+                newDiffs.push(parseFloat(cell.textContent) || 0);
+            });
+
+            createYearSection(newYear, newDiffs);
+            setTimeout(() => {
+                document.getElementById('years-container').lastElementChild.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+
+        function saveAllData() {
+            const data = [];
+            document.querySelectorAll('.year-section').forEach(section => {
+                const year = section.dataset.year;
+                const people = Array.from(section.querySelectorAll('.people-input')).map(i => i.value);
+                const leaders = Array.from(section.querySelectorAll('.leader-input')).map(i => i.value);
+                const diffs = Array.from(section.querySelectorAll('.diff-input')).map(i => i.value);
+                const seats = Array.from(section.querySelectorAll('.seat-input')).map(i => i.value);
+                const totalSeats = section.querySelector('.total-seats-input').value;
+                data.push({ year, people, leaders, diffs, seats, totalSeats });
+            });
+            localStorage.setItem('w6m-excellent-data', JSON.stringify(data));
+            alert('已儲存變更！下次開啟頁面會自動載入。');
+        }
+
+        function loadSavedData() {
+            const saved = localStorage.getItem('w6m-excellent-data');
+            if (!saved) return false;
+            try {
+                const data = JSON.parse(saved);
+                document.getElementById('years-container').innerHTML = '';
+                yearSections = [];
+                data.forEach(item => {
+                    const section = createYearSection(item.year, item.diffs.map(Number), item.people.map(Number));
+                    const leaderInputs = section.querySelectorAll('.leader-input');
+                    const seatInputs = section.querySelectorAll('.seat-input');
+                    item.leaders.forEach((ld, i) => { if (leaderInputs[i]) leaderInputs[i].value = ld; });
+                    item.seats.forEach((s, i) => { if (seatInputs[i]) seatInputs[i].value = s; });
+                    section.querySelector('.total-seats-input').value = item.totalSeats;
+                });
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        window.onload = function() {
+            initRefTable();
+            if (!loadSavedData()) {
+                // 116年預設：115年由 W6M01 (B組) 選任，權重先-1，再加最新人數權重
+                const prevFor116 = cum115.map((v, i) => i === 0 ? v - 1 : v);
+                const section = createYearSection(116, prevFor116, currentPeople, '115.12');
+                setTimeout(() => autoAllocate(section), 100);
+            }
+        };
+    </script>
+</body>
+</html>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="fad1c7e0-7556-4f5d-8650-ae400d6c8ecf" data-app-host="app.netlify.com" data-account-tier="free"></script>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="fad1c7e0-7556-4f5d-8650-ae400d6c8ecf" data-app-host="app.netlify.com" data-account-tier="free"></script>
